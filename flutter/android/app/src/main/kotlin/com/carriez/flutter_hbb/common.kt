@@ -106,7 +106,6 @@ fun openNotificationSettings(context: Context) {
         val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Intent(ACTION_APP_NOTIFICATION_SETTINGS).apply {
                 putExtra(EXTRA_APP_PACKAGE, context.packageName)
-                putExtra(EXTRA_APP_UID, context.applicationInfo.uid)
             }
         } else {
             Intent(ACTION_APPLICATION_DETAILS_SETTINGS).apply {
