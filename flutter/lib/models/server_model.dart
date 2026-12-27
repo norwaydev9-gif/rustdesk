@@ -375,6 +375,29 @@ class ServerModel with ChangeNotifier {
     return res;
   }
 
+  /// Start the screen sharing service without showing the legacy confirmation
+  /// dialog. Used by the simple UI, which shows its own explanation and the
+  /// Android MediaProjection consent prompt.
+  Future<void> beginAssistance() async {
+    if (_isStart) return;
+    if (isAndroid) {
+      if (!isOptionFixed(kOptionApproveMode) && approveMode != 'click') {
+        await setApproveMode('click');
+      }
+      try {
+        await AndroidDocuments.requireLogFolder();
+        await showAndroidFileTransferSetup(gFFI);
+      } catch (_) {
+        debugPrint('Folder setup failed; continuing service startup');
+      }
+    }
+    await checkRequestNotificationPermission();
+    // The floating-window permission is optional and is offered from the
+    // permission guide; do not interrupt starting the service with a second
+    // system settings screen.
+    await startService();
+  }
+
   /// Toggle the screen sharing service.
   toggleService() async {
     if (_isStart) {
@@ -687,6 +710,7 @@ class ServerModel with ChangeNotifier {
   }
 
   void sendLoginResponse(Client client, bool res) async {
+    parent.target?.dialogManager.dismissByTag(getLoginDialogTag(client.id));
     if (res) {
       bind.cmLoginRes(connId: client.id, res: res);
       if (!client.isFileTransfer &&
@@ -701,9 +725,12 @@ class ServerModel with ChangeNotifier {
       bind.cmLoginRes(connId: client.id, res: res);
       parent.target?.invokeMethod("cancel_notification", client.id);
       final index = _clients.indexOf(client);
-      tabController.remove(index);
-      _clients.remove(client);
+      if (index >= 0) {
+        tabController.remove(index);
+        _clients.remove(client);
+      }
       if (isAndroid) androidUpdatekeepScreenOn();
+      notifyListeners();
     }
   }
 

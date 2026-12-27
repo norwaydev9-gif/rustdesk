@@ -8,6 +8,7 @@ import '../../common/widgets/chat_page.dart';
 import '../../models/platform_model.dart';
 import '../../models/state_model.dart';
 import 'connection_page.dart';
+import 'simple_page.dart';
 
 abstract class PageShape extends Widget {
   final String title = "";
@@ -47,6 +48,16 @@ class HomePageState extends State<HomePage> {
 
   void initPages() {
     _pages.clear();
+    if (isAndroid) {
+      // Simplified Android flow: Home (control / receive assistance), Chat, Settings.
+      _pages.add(SimpleHomePage(onOpenChat: () => _switchTab(1)));
+      if (!bind.isOutgoingOnly()) {
+        _chatPageTabIndex = _pages.length;
+        _pages.add(ChatPage(type: ChatPageType.mobileMain));
+      }
+      _pages.add(SettingsPage());
+      return;
+    }
     if (!bind.isIncomingOnly()) {
       _pages.add(ConnectionPage(
         appBarActions: [],
@@ -57,6 +68,21 @@ class HomePageState extends State<HomePage> {
       _pages.addAll([ChatPage(type: ChatPageType.mobileMain), ServerPage()]);
     }
     _pages.add(SettingsPage());
+  }
+
+  void _switchTab(int index) {
+    if (!mounted || index < 0 || index >= _pages.length) return;
+    setState(() {
+      if (_selectedIndex != index) {
+        _selectedIndex = index;
+        if (isChatPageCurrentTab) {
+          gFFI.chatModel.hideChatIconOverlay();
+          gFFI.chatModel.hideChatWindowOverlay();
+          gFFI.chatModel
+              .mobileClearClientUnread(gFFI.chatModel.currentKey.connId);
+        }
+      }
+    });
   }
 
   @override
@@ -89,18 +115,7 @@ class HomePageState extends State<HomePage> {
             type: BottomNavigationBarType.fixed,
             selectedItemColor: MyTheme.accent, //
             unselectedItemColor: MyTheme.darkGray,
-            onTap: (index) => setState(() {
-              // close chat overlay when go chat page
-              if (_selectedIndex != index) {
-                _selectedIndex = index;
-                if (isChatPageCurrentTab) {
-                  gFFI.chatModel.hideChatIconOverlay();
-                  gFFI.chatModel.hideChatWindowOverlay();
-                  gFFI.chatModel.mobileClearClientUnread(
-                      gFFI.chatModel.currentKey.connId);
-                }
-              }
-            }),
+            onTap: _switchTab,
           ),
           body: _pages.elementAt(_selectedIndex),
         ));
@@ -150,7 +165,7 @@ class HomePageState extends State<HomePage> {
         ],
       );
     }
-    return Text(bind.mainGetAppNameSync());
+    return Text(isAndroid ? 'RustDesk Simple' : bind.mainGetAppNameSync());
   }
 }
 

@@ -1532,6 +1532,10 @@ class AndroidPermissionManager {
     gFFI.invokeMethod(AndroidChannel.kStartAction, action);
   }
 
+  static void openNotificationSettings() {
+    gFFI.invokeMethod("open_notification_settings");
+  }
+
   /// We use XXPermissions to request permissions,
   /// for supported types, see https://github.com/getActivity/XXPermissions/blob/e46caea32a64ad7819df62d448fb1c825481cd28/library/src/main/java/com/hjq/permissions/Permission.java
   static Future<bool> request(String type) {
@@ -1539,13 +1543,11 @@ class AndroidPermissionManager {
       return Future.value(true);
     }
 
-    gFFI.invokeMethod("request_permission", type);
-
     // clear last task
-    if (_completer?.isCompleted == false) {
-      _completer?.complete(false);
-    }
     _timer?.cancel();
+    if (_completer != null && !_completer!.isCompleted) {
+      _completer!.complete(false);
+    }
 
     _current = type;
     _completer = Completer<bool>();
@@ -1558,15 +1560,22 @@ class AndroidPermissionManager {
       _completer = null;
       _current = "";
     });
-    return _completer!.future;
+    final future = _completer!.future;
+    gFFI.invokeMethod("request_permission", type);
+    return future;
   }
 
-  static complete(String type, bool res) {
+  static void complete(String type, bool res) {
     if (type != _current) {
-      res = false;
+      // Ignore a late result from a previous request type.
+      return;
     }
     _timer?.cancel();
-    _completer?.complete(res);
+    _timer = null;
+    if (_completer != null && !_completer!.isCompleted) {
+      _completer!.complete(res);
+    }
+    _completer = null;
     _current = "";
   }
 }

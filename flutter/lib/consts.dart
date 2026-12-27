@@ -487,6 +487,8 @@ const kMobileDelaySoftKeyboardFocus = Duration(milliseconds: 30);
 const kActionApplicationDetailsSettings =
     "android.settings.APPLICATION_DETAILS_SETTINGS";
 const kActionAccessibilitySettings = "android.settings.ACCESSIBILITY_SETTINGS";
+const kActionManageOverlayPermission =
+    "android.settings.action.MANAGE_OVERLAY_PERMISSION";
 
 const kRecordAudio = "android.permission.RECORD_AUDIO";
 const kRequestIgnoreBatteryOptimizations =

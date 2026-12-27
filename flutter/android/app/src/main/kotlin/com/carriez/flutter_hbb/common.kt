@@ -80,18 +80,45 @@ fun isSupportVoiceCall(): Boolean {
 }
 
 fun requestPermission(context: Context, type: String) {
+    fun deliver(granted: Boolean) {
+        Handler(Looper.getMainLooper()).post {
+            MainActivity.flutterMethodChannel?.invokeMethod(
+                "on_android_permission_result",
+                mapOf("type" to type, "result" to granted)
+            )
+        }
+    }
+    if (XXPermissions.isGranted(context, type)) {
+        // Do not prompt again for a permission the user already granted.
+        deliver(true)
+        return
+    }
     XXPermissions.with(context)
         .permission(type)
         .request { _, all ->
-            if (all) {
-                Handler(Looper.getMainLooper()).post {
-                    MainActivity.flutterMethodChannel?.invokeMethod(
-                        "on_android_permission_result",
-                        mapOf("type" to type, "result" to all)
-                    )
-                }
+            // Report denials as well, otherwise Dart waits for the 120s timeout.
+            deliver(all)
+        }
+}
+
+fun openNotificationSettings(context: Context) {
+    try {
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent(ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                putExtra(EXTRA_APP_PACKAGE, context.packageName)
+                putExtra(EXTRA_APP_UID, context.applicationInfo.uid)
+            }
+        } else {
+            Intent(ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.parse("package:" + context.packageName)
             }
         }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+    } catch (e: Exception) {
+        e.printStackTrace()
+        startAction(context, ACTION_APPLICATION_DETAILS_SETTINGS)
+    }
 }
 
 fun startAction(context: Context, action: String) {
@@ -105,6 +132,15 @@ fun startAction(context: Context, action: String) {
         })
     } catch (e: Exception) {
         e.printStackTrace()
+        // Fall back to the app details page so the user can still reach the setting.
+        try {
+            context.startActivity(Intent(ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                data = Uri.parse("package:" + context.packageName)
+            })
+        } catch (inner: Exception) {
+            inner.printStackTrace()
+        }
     }
 }
 

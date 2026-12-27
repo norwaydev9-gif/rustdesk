@@ -340,6 +340,10 @@ class MainActivity : FlutterActivity() {
                         result.success(false)
                     }
                 }
+                "open_notification_settings" -> {
+                    openNotificationSettings(context)
+                    result.success(true)
+                }
                 "check_video_permission" -> {
                     mainService?.let {
                         result.success(it.checkMediaPermission())

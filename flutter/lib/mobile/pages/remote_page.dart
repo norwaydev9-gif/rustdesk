@@ -641,6 +641,15 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                                   color: Colors.white,
                                   icon: Icon(Icons.keyboard),
                                   onPressed: openKeyboard),
+                              if (versionCmp(gFFI.ffiModel.pi.version, '1.2.7') >=
+                                  0)
+                                IconButton(
+                                  color: Colors.white,
+                                  icon: const Icon(Icons.apps),
+                                  tooltip: translate('Apps'),
+                                  onPressed: () =>
+                                      gFFI.inputModel.onMobileApps(),
+                                ),
                               IconButton(
                                 color: Colors.white,
                                 icon: const Icon(Icons.build),
