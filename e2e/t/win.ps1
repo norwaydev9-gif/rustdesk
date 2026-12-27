@@ -24,7 +24,7 @@ if ($Part -eq 'portable') {
   $ErrorActionPreference = 'Continue'
   Start-Process "$PWD\native\rustdesk.exe" -ArgumentList '--server'; WaitPort
   "=== $Part, $((Get-CimInstance Win32_OperatingSystem).Caption), not installed, librustdesk $((Get-FileHash "$PWD\native\librustdesk.dll").Hash.Substring(0,12))"
-  python e2e\t\cases.py "exits()" "half('leave')" "half('kill')" "loss(5)" "reconnect(1)" "flood_close()" "flood_close()" "wedge('kill')" "wedge('leave')" "interrupt()" "ctrlc()" 2>&1 | Tee-Object "$out\term.txt"
+  python e2e\t\cases.py "exits()" "half('leave')" "half('kill')" "loss(5)" "reconnect(1)" "flood_close()" "flood_close()" "flood_close()" "background()" "wedge('kill')" "wedge('leave')" "interrupt()" "ctrlc()" 2>&1 | Tee-Object "$out\term.txt"
   Get-ChildItem "$env:APPDATA\RustDesk\log" -Recurse -File -Force -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName "$out\$($_.Directory.Name)-$($_.Name)" }
   exit 0
 }
@@ -35,7 +35,7 @@ WaitPort
 $ErrorActionPreference = 'Continue'
 "=== $Part, $((Get-CimInstance Win32_OperatingSystem).Caption), installed service, librustdesk $((Get-FileHash "$env:ProgramFiles\RustDesk\librustdesk.dll").Hash.Substring(0,12))"
 if ($Part -eq 'term') {
-  python e2e\t\cases.py "exits()" "half('leave')" "half('kill')" "half('vanish')" "loss(5)" "loss(1, n=60000, rate=512*1024, rcvbuf=8192, label='client reads 512 KiB/s')" "reconnect(3)" "reconnect(1, 'kill')" "wedge('kill')" "wedge('leave')" "wedge('vanish')" "interrupt()" "ctrlc()" "takeover()" "reopen()" "flood_close()" 2>&1 | Tee-Object "$out\term.txt"
+  python e2e\t\cases.py "exits()" "half('leave')" "half('kill')" "half('vanish')" "loss(5)" "loss(1, n=60000, rate=512*1024, rcvbuf=8192, label='client reads 512 KiB/s')" "reconnect(3)" "reconnect(1, 'kill')" "wedge('kill')" "wedge('leave')" "wedge('vanish')" "interrupt()" "ctrlc()" "takeover()" "reopen()" "flood_close()" "background()" 2>&1 | Tee-Object "$out\term.txt"
 } elseif ($Part -eq 'chain') {
   python e2e\t\cm.py "user_closes()" "chain(300)" 2>&1 | Tee-Object "$out\cm.txt"
 } else {

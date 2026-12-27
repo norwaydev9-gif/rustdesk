@@ -124,9 +124,19 @@ def exits():
 
 
 def background():
-    if WIN: return
-    t = Term(); t.open(); ready(t); t0 = time.time(); t.type(RUN + 'yesfor 15 & sleep 0.3; exit 7' + ENTER); t.until(lambda: 1 in t.closed, 30)
-    print(f'exit with a printing background job: closed with {t.closed.get(1)} after {time.time() - t0:.2f} s', flush=True); t.leave(); time.sleep(16)
+    """The shell exits while a job in its terminal keeps printing."""
+    t = Term(); t.open(); ready(t); t0 = time.time()
+    t.type((f"Start-Process -NoNewWindow '{sys.executable}' -ArgumentList '{PROG}','yesfor','40'; Start-Sleep 2; exit 7" if WIN else RUN + 'yesfor 15 & sleep 0.3; exit 7') + ENTER); t.until(lambda: 1 in t.closed, 60)
+    print(f'exit with a printing background job: closed with {t.closed.get(1, "nothing")} after {time.time() - t0:.2f} s', flush=True); t.leave(); time.sleep(3); print(f'   left {shells()}', flush=True); time.sleep(14)
+
+
+def exec_sudo():
+    """The shell is replaced by a printing program of another user, which cannot be killed. The tab is closed."""
+    t = Term(); t.open(); ready(t); t.type(f"exec sudo -n python3 '{PROG}' yes" + ENTER); t.hold(4); got = len(t.text()); t.leave(); time.sleep(6)
+    s = server(); a = s.cpu_times(); time.sleep(4); b = s.cpu_times(); cpu = (b.user + b.system - a.user - a.system) / 4
+    out = subprocess.run(['pgrep', '-fl', 'prog.py'], capture_output=True, text=True).stdout.split('\n')
+    print(f'exec sudo: {got} bytes read, 6 s after the close {len([x for x in out if x])} processes left, server uses {cpu:.0%} of a CPU', flush=True)
+    subprocess.run(['sudo', '-n', 'pkill', '-f', 'prog.py'])
 
 
 def takeover():
