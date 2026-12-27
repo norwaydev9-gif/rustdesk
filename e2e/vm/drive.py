@@ -18,7 +18,7 @@ threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1', 8000), H).
 s = socket.socket(socket.AF_UNIX); s.connect(QMP); f = s.makefile('rw'); f.readline()
 def q(cmd, **a): f.write(json.dumps({'execute': cmd, 'arguments': a}) + '\n'); f.flush(); return f.readline()
 q('qmp_capabilities'); n = 0
-while 'done' not in said and time.time() - t0 < 110 * 60:
+while 'done' not in said and time.time() - t0 < (110 if said else 25) * 60:
     time.sleep(5); n += 1
     if n % 24 == 0: q('screendump', filename=os.path.abspath(os.path.join(OUT, f'screen-{n // 24:02d}.ppm')))
 q('screendump', filename=os.path.abspath(os.path.join(OUT, 'screen-end.ppm'))); time.sleep(2); q('quit')
