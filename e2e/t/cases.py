@@ -192,6 +192,13 @@ def ctrlc():
         print(f'Ctrl+C in {name}: {"%.2f s" % (time.time() - t0) if ok else "no answer in 60 s"} | tail {t.out[1][-90:]!r}', flush=True); t.kill(); time.sleep(GAP)
 
 
+def reopen_tty():
+    """The shell gives up its terminal completely and opens it again a second later."""
+    t = Term(); t.open(); ready(t); t.type("exec sh -c 'sleep 1; exec sh -i </dev/tty >/dev/tty 2>&1' </dev/null >/dev/null 2>&1" + ENTER); t.hold(3); t.type("echo wo''rks" + ENTER)
+    ok = t.until(lambda: 'works' in t.text()[-200:], 10); t.type('exit 3' + ENTER); t.until(lambda: 1 in t.closed, 10)
+    print(f'terminal given up and opened again: {"works" if ok else "SILENT"}, exit {t.closed.get(1, "never closed")}', flush=True); t.leave(); time.sleep(GAP)
+
+
 def interrupt(rate=None, prog='yes', limit=60):
     t = Term(rate=rate, rcvbuf=8192 if rate else None); t.open(); ready(t); t.type(RUN + prog + ENTER); s = server(); t.hold(8); rss = s.memory_info().rss
     t0 = time.time(); t.type(b'\x03'); WIN and t.hold(1); t.type("echo sto''pped" + ENTER)  # Windows drops input that is waiting when Ctrl+C comes

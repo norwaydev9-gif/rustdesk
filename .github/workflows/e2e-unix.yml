@@ -2,7 +2,7 @@
 name: e2e unix
 on:
   push:
-    branches: [e2e/unix-17870]
+    branches: [e2e/mac-root-17870]
     paths: [e2e/t/RUN]
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
-          ref: 6f1d04607165b40596d6c564ea5e8816659bd99d
+          ref: f48d1ecb2bcbe18817a517cc864fc3f3dc177e3d
           persist-credentials: false
           submodules: recursive
 
@@ -116,7 +116,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [term, cm]
+        part: [term]
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with: { persist-credentials: false }
