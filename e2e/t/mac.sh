@@ -10,7 +10,7 @@ printf "[options]\ndirect-server = 'Y'\ncustom-rendezvous-server = '127.0.0.1'\n
 for i in $(seq 60); do nc -z 127.0.0.1 21118 2>/dev/null && break; sleep 1; done; sleep 5
 echo "=== $1, $(sw_vers -productVersion), librustdesk $(shasum -a 256 app/RustDesk.app/Contents/Frameworks/liblibrustdesk.dylib | cut -c1-12)"
 if [ $1 = term ]; then
-  $PY e2e/t/cases.py "exits()" "reopen_tty()" "detached()" "background()" "half('leave')" "half('kill')" "half('vanish')" "loss(10)" "loss(2, n=60000, rate=512*1024, rcvbuf=8192, label='client reads 512 KiB/s')" "reconnect(3)" "reconnect(1, 'kill')" "wedge('kill')" "wedge('leave')" "wedge('vanish')" "interrupt()" "flood_close()" "takeover()" "reopen()" "exec_sudo()" 2>&1 | tee "$OUT/term.txt"
+  $PY e2e/t/cases.py "exits()" "exit_codes(10)" "reopen_tty()" "detached()" "background()" "half('leave')" "half('kill')" "half('vanish')" "loss(10)" "loss(2, n=60000, rate=512*1024, rcvbuf=8192, label='client reads 512 KiB/s')" "reconnect(3)" "reconnect(1, 'kill')" "wedge('kill')" "wedge('leave')" "wedge('vanish')" "interrupt()" "flood_close()" "takeover()" "reopen()" "exec_sudo()" 2>&1 | tee "$OUT/term.txt"
 else
   $PY e2e/t/cmunix.py "gaps(8)" "chain(200)" 2>&1 | tee "$OUT/cm.txt"
 fi

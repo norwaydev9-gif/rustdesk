@@ -123,6 +123,16 @@ def exits():
         print(f'exit {code}: ' + (f'closed with {t.closed[1]} after {t.times[1] - t0:.2f} s' if 1 in t.closed else 'no closed within 15 s'), flush=True); t.leave(); time.sleep(GAP)
 
 
+def exit_codes(rounds, codes=(0, 1, 255, 259)):
+    """The same exit codes again and again, in one connection."""
+    t = Term(); bad = []; took = []; tid = 0
+    for i in range(rounds):
+        for code in codes if WIN else codes[:3]:
+            tid += 1; t.open(tid); ready(t, tid); t0 = time.time(); t.type(f'exit {code}' + ENTER, tid); t.until(lambda: tid in t.closed, 20); took.append(round(time.time() - t0, 2))
+            if t.closed.get(tid) != code: bad.append((code, t.closed.get(tid, 'never closed')))
+    print(f'exit codes {codes} x {rounds}: wrong {len(bad)} of {tid} {bad[:6]}, closed after {min(took)} to {max(took)} s', flush=True); t.leave(); time.sleep(GAP)
+
+
 def background():
     """The shell exits while a job in its terminal keeps printing."""
     t = Term(); t.open(); ready(t); t0 = time.time()
