@@ -12,7 +12,6 @@ import '../../models/platform_model.dart';
 import '../../models/server_model.dart';
 import '../../utils/android_documents.dart';
 import 'home_page.dart';
-import 'server_page.dart' show checkService;
 import 'simple_devices_page.dart';
 
 const _kIntroDoneKey = 'simple-intro-done';
@@ -64,10 +63,10 @@ class _SimpleHomePageState extends State<SimpleHomePage>
         bind.getLocalFlutterOption(k: _kFolderSetupKey) == 'Y';
     _idController.addListener(_onIdChanged);
     gFFI.serverModel.checkAndroidPermission();
-    checkService();
+    gFFI.invokeMethod("check_service");
     _timer = Timer.periodic(const Duration(seconds: 2), (_) {
       if (!mounted) return;
-      checkService();
+      gFFI.invokeMethod("check_service");
       gFFI.serverModel.fetchID();
     });
     Future.microtask(() async {
@@ -97,7 +96,7 @@ class _SimpleHomePageState extends State<SimpleHomePage>
     if (state != AppLifecycleState.resumed) return;
     _refreshAndroidPermissions();
     gFFI.serverModel.checkAndroidPermission();
-    checkService();
+    gFFI.invokeMethod("check_service");
     gFFI.serverModel.fetchID();
     if (mounted) {
       final configured =
